@@ -1,0 +1,224 @@
+name: TEST_SALES
+description: A Comprehensive model for analyzing sales transactions, inventory, and order history.
+tables:
+  - name: ORDERS
+    description: The table contains records of customer orders placed at various store locations. Each record represents a single order and includes details about the customer, timing, and store location where the order was processed.
+    base_table:
+      database: SALES
+      schema: DEV
+      table: ORDERS
+    dimensions:
+      - name: CUSTOMER_ID
+        description: Unique identifier for the customer who placed the order.
+        expr: CUSTOMER_ID
+        data_type: NUMBER
+        sample_values:
+          - '1'
+          - '2'
+          - '3'
+      - name: ORDER_ID
+        description: Unique identifier for each order in the sales system.
+        expr: ORDER_ID
+        data_type: NUMBER
+        sample_values:
+          - '5003'
+          - '5001'
+          - '5002'
+      - name: STORE_LOCATION
+        description: The location where the store is situated or the sales channel through which the order was processed.
+        expr: STORE_LOCATION
+        data_type: VARCHAR
+        sample_values:
+          - London
+          - New York
+          - Online
+    time_dimensions:
+      - name: ORDER_DATE
+        description: The date when the order was placed.
+        expr: ORDER_DATE
+        data_type: DATE
+        sample_values:
+          - '2024-01-12'
+          - '2024-01-11'
+          - '2024-01-10'
+    primary_key:
+      columns:
+        - ORDER_ID
+  - name: PRODUCTS
+    description: The table contains records of products available for sale. Each record represents a single product and includes details about its categorization and pricing information.
+    base_table:
+      database: SALES
+      schema: DEV
+      table: PRODUCTS
+    dimensions:
+      - name: CATEGORY
+        description: Product category classification.
+        expr: CATEGORY
+        data_type: VARCHAR
+        sample_values:
+          - Kitchen
+          - Electronics
+          - Furniture
+      - name: PRODUCT_ID
+        description: Unique identifier for each product in the system.
+        expr: PRODUCT_ID
+        data_type: NUMBER
+        sample_values:
+          - '101'
+          - '102'
+          - '103'
+      - name: PRODUCT_NAME
+        description: Product names or titles identifying specific items available for sale.
+        expr: PRODUCT_NAME
+        data_type: VARCHAR
+        sample_values:
+          - Wireless Mouse
+          - Laptop Pro
+          - Office Chair
+    facts:
+      - name: PRICE
+        description: The price of the product.
+        expr: PRICE
+        data_type: NUMBER
+        sample_values:
+          - '150.00'
+          - '1200.00'
+          - '25.00'
+    primary_key:
+      columns:
+        - PRODUCT_ID
+  - name: SALES_TRANSACTIONS
+    description: The table contains records of individual sales transactions. Each record represents a single transaction and includes details about the products sold, quantities, and monetary amounts.
+    base_table:
+      database: SALES
+      schema: DEV
+      table: SALES_TRANSACTIONS
+    dimensions:
+      - name: ORDER_ID
+        description: Unique identifier for each sales order.
+        expr: ORDER_ID
+        data_type: NUMBER
+        sample_values:
+          - '5003'
+          - '5001'
+          - '5002'
+      - name: PRODUCT_ID
+        description: Unique identifier for products sold in transactions.
+        expr: PRODUCT_ID
+        data_type: NUMBER
+        sample_values:
+          - '101'
+          - '102'
+          - '103'
+      - name: QUANTITY
+        description: The quantity of items sold in the transaction.
+        expr: QUANTITY
+        data_type: NUMBER
+        sample_values:
+          - '1'
+          - '2'
+          - '5'
+      - name: SALE_ID
+        description: Unique identifier for each sales transaction.
+        expr: SALE_ID
+        data_type: NUMBER
+        sample_values:
+          - '1'
+          - '2'
+          - '3'
+    facts:
+      - name: TOTAL_AMOUNT
+        description: The total monetary amount of the sales transaction.
+        expr: TOTAL_AMOUNT
+        data_type: NUMBER
+        sample_values:
+          - '150.00'
+          - '1200.00'
+          - '50.00'
+    primary_key:
+      columns:
+        - SALE_ID
+    foreign_keys:
+      - fkey_columns:
+          - ORDER_ID
+        pkey_table:
+          database: SALES
+          schema: DEV
+          table: ORDERS
+        pkey_columns:
+          - ORDER_ID
+      - fkey_columns:
+          - PRODUCT_ID
+        pkey_table:
+          database: SALES
+          schema: DEV
+          table: PRODUCTS
+        pkey_columns:
+          - PRODUCT_ID
+relationships:
+  - name: SALES_TRANSACTIONS_TO_ORDERS
+    left_table: SALES_TRANSACTIONS
+    right_table: ORDERS
+    join_type: inner
+    relationship_type: many_to_one
+    relationship_columns:
+      - left_column: ORDER_ID
+        right_column: ORDER_ID
+  - name: SALES_TRANSACTIONS_TO_PRODUCTS
+    left_table: SALES_TRANSACTIONS
+    right_table: PRODUCTS
+    join_type: inner
+    relationship_type: many_to_one
+    relationship_columns:
+      - left_column: PRODUCT_ID
+        right_column: PRODUCT_ID
+verified_queries:
+  - name: What are the details of all sales transactions including order information and product names ordered by date?
+    question: What are the details of all sales transactions including order information and product names ordered by date?
+    sql: |-
+      SELECT
+        o.order_id,
+        o.order_date,
+        p.product_name,
+        s.quantity,
+        s.total_amount
+      FROM
+        sales_transactions AS s
+        JOIN orders AS o ON o.order_id = s.order_id
+        JOIN products AS p ON p.product_id = s.product_id
+      ORDER BY
+        o.order_date
+    use_as_onboarding_question: false
+    verified_by: Suman Mandal
+    verified_at: 1768394700
+  - name: What are the details of all sales transactions including order information and product names sorted by order date?
+    question: What are the details of all sales transactions including order information and product names sorted by order date?
+    sql: |-
+      SELECT
+        o.order_id,
+        o.order_date,
+        p.product_name,
+        s.quantity,
+        s.total_amount
+      FROM
+        sales_transactions AS s
+        JOIN orders AS o ON o.order_id = s.order_id
+        JOIN products AS p ON p.product_id = s.product_id
+      ORDER BY
+        o.order_date
+    use_as_onboarding_question: false
+    verified_by: Suman Mandal
+    verified_at: 1768394711
+  - name: What is the volume of sales activity in terms of total transactions and unique products and orders?
+    question: What is the volume of sales activity in terms of total transactions and unique products and orders?
+    sql: |-
+      SELECT
+        COUNT(product_id) AS count_product_id,
+        COUNT(DISTINCT product_id) AS distinct_product_id,
+        COUNT(order_id) AS count_order_id,
+        COUNT(DISTINCT order_id) AS distinct_order_id
+      FROM
+        sales_transactions
+    use_as_onboarding_question: false
+    verified_by: Suman Mandal
+    verified_at: 1768394717
