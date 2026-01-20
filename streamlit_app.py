@@ -1,5 +1,5 @@
 """
-Cortex Analyst Application
+Cortex Analyst App
 ====================
 This app allows users to interact with their data using natural language.
 """
